@@ -33,6 +33,17 @@ variable "model_id" {
   description = "Claude model ID available in the selected Bedrock region."
 }
 
+variable "model_resource_type" {
+  type        = string
+  description = "Bedrock resource type used for authorization."
+  default     = "inference-profile"
+
+  validation {
+    condition     = contains(["foundation-model", "inference-profile"], var.model_resource_type)
+    error_message = "model_resource_type must be foundation-model or inference-profile."
+  }
+}
+
 variable "github_token_param" {
   type    = string
   default = "/self-healing/cloud-agent-demo"

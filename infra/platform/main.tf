@@ -69,7 +69,7 @@ data "aws_iam_policy_document" "healer" {
       sid       = "AskBedrock"
       effect    = "Allow"
       actions   = ["bedrock:InvokeModel"]
-      resources = ["arn:aws:bedrock:${var.aws_region}::foundation-model/${var.model_id}"]
+      resources = ["arn:aws:bedrock:${var.aws_region}::${var.model_resource_type}/${var.model_id}"]
     }
   }
 

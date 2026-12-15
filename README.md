@@ -46,7 +46,9 @@ The token should be limited to this repository with Issues read/write and Conten
 
 ## Deploy the platform
 
-Use the app Lambda name from the previous output and choose a Claude model available in `us-east-1`:
+Use the app Lambda name from the previous output and choose a Claude cross-region
+inference profile available to your account. Copy the exact profile ID from the
+Bedrock console; do not use the display name.
 
 ```text
 cd infra/platform
@@ -57,6 +59,10 @@ terraform validate
 terraform plan
 terraform apply
 ```
+
+The platform defaults to `model_resource_type = "inference-profile"` for
+cross-region Bedrock access. Use `foundation-model` only when Bedrock gives
+your account direct access to that model.
 
 The Healer has no AWS write permissions. It can read the configured alarm/log evidence, read its SSM parameters, call Bedrock, and write its own logs.
 

@@ -44,6 +44,12 @@ variable "model_resource_type" {
   }
 }
 
+variable "model_foundation_id" {
+  type        = string
+  description = "Underlying Bedrock foundation model ID used by an inference profile."
+  default     = ""
+}
+
 variable "github_token_param" {
   type    = string
   default = "/self-healing/cloud-agent-demo"

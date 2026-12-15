@@ -53,7 +53,7 @@ Bedrock console; do not use the display name.
 ```text
 cd infra/platform
 cp terraform.tfvars.example terraform.tfvars
-# Edit app_function_name and model_id in terraform.tfvars.
+# Edit app_function_name, model_id, and model_foundation_id in terraform.tfvars.
 terraform init
 terraform validate
 terraform plan
@@ -62,7 +62,8 @@ terraform apply
 
 The platform defaults to `model_resource_type = "inference-profile"` for
 cross-region Bedrock access. Use `foundation-model` only when Bedrock gives
-your account direct access to that model.
+your account direct access to that model. For an inference profile, also set
+`model_foundation_id` to the underlying foundation model ID shown by Bedrock.
 
 The Healer has no AWS write permissions. It can read the configured alarm/log evidence, read its SSM parameters, call Bedrock, and write its own logs.
 

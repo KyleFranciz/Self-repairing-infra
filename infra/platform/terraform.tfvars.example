@@ -1,0 +1,7 @@
+aws_region         = "us-east-1"
+app_function_name  = "replace-with-infra-app-output"
+model_provider     = "bedrock"
+model_id           = "replace-with-a-Claude-model-id"
+github_repo        = "KyleFranciz/Self-repairing-infra"
+github_token_param = "/self-healing/cloud-agent-demo"
+terraform_paths    = "infra/app/main.tf"

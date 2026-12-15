@@ -1,0 +1,21 @@
+# Terraform state and local variable values can contain infrastructure details or secrets.
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.zip
+crash.log
+
+# Python local files.
+__pycache__/
+*.py[cod]
+.venv/
+
+# Secrets.
+.env
+.env.*
+
+# uv and local tooling.
+.ruff_cache/
+.pytest_cache/

@@ -14,7 +14,15 @@ def build_prompt(alarm, log_lines, terraform):
     return f"""You are diagnosing a AWS infrastructure incident.
 Return only valid JSON with these fields:
 cause, confidence, file, new_content, explanation, is_infrastructure_problem.
-confidence must be high, medium, or low. Ask for the smallest infrastructure change.
+Confidence must be high, medium, or low. An Errors alarm counts failures but does
+not identify their cause. Base the diagnosis on the logs and Terraform. For a
+high-confidence diagnosis, quote at least one complete log message verbatim in
+explanation and explain how it supports the cause. If the evidence is insufficient,
+say why, set confidence to low, and leave new_content empty.
+
+Propose the smallest infrastructure change. If the Lambda timeout references a
+variable, look for its definition in the supplied Terraform files. Return the full
+contents of the file being changed and preserve all unrelated lines exactly.
 If this is an application-code problem, set is_infrastructure_problem to false and
 new_content to an empty string.
 
@@ -81,6 +89,9 @@ def parse_response(raw):
 def diagnose(alarm, log_lines, terraform, provider, model_id, anthropic_key=None):
     # function to call prompting and bedrock agent to run, if catches if a model is not supported
     # NOTE: Might add in open ai model as well for use but for mvp ill just use claude for now
+    if not log_lines:
+        raise ValueError("Insufficient evidence: no matching app error logs were found.")
+
     prompt = build_prompt(alarm, log_lines, terraform)
     if provider == "bedrock":
         raw = _bedrock(prompt, model_id)
@@ -88,4 +99,11 @@ def diagnose(alarm, log_lines, terraform, provider, model_id, anthropic_key=None
         raw = _anthropic(prompt, model_id, anthropic_key or "")
     else:
         raise ValueError(f"unsupported model provider: {provider}")
-    return parse_response(raw)
+    diagnosis = parse_response(raw)
+    if diagnosis["confidence"] == "high":
+        explanation = diagnosis["explanation"]
+        if not isinstance(explanation, str) or not any(
+            line in explanation for line in log_lines
+        ):
+            raise ValueError("High-confidence diagnosis did not quote an observed app error log.")
+    return diagnosis

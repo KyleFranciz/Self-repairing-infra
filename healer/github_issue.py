@@ -41,6 +41,7 @@ def has_open_incident(token, repository, alarm_name):
 def format_body(alarm, logs, diagnosis, diff, rejection):
     status = "fix rejected" if rejection else "fix accepted for human review"
     rejection_text = f"**Rejection reason:** {rejection}" if rejection else ""
+    proposed_file = f"File: `{diagnosis['file']}`\n" if diff else ""
     return f"""## What happened
 - Alarm: `{alarm.get("alarm_name")}`
 - Time: `{alarm.get("timestamp")}`
@@ -60,7 +61,7 @@ def format_body(alarm, logs, diagnosis, diff, rejection):
 - Explanation: {diagnosis.get("explanation", "The diagnosis could not be validated.")}
 
 ## Proposed change
-```diff
+{proposed_file}```diff
 {diff or "No safe change was accepted."}
 ```
 

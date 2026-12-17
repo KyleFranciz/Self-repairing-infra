@@ -20,7 +20,7 @@ variable "github_repo" {
 
 variable "terraform_paths" {
   type    = string
-  default = "infra/app/main.tf"
+  default = "infra/app/main.tf,infra/app/variables.tf"
 }
 
 variable "model_provider" {

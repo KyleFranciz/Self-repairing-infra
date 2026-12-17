@@ -4,7 +4,7 @@ import time
 import urllib.parse
 import urllib.request
 
-ERROR_MARKERS = ("Task timed out", "ERROR", "Exception")
+ERROR_MARKERS = ("Task timed out", "Status: timeout", "ERROR", "Exception")
 
 
 def alarm_details(event):

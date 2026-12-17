@@ -19,7 +19,9 @@ def _parameter(name):
     return boto3.client("ssm").get_parameter(
         Name=name,
         WithDecryption=True,
-    )["Parameter"]["Value"]
+    )[
+        "Parameter"
+    ]["Value"]
 
 
 def handler(event, _context):
@@ -28,8 +30,9 @@ def handler(event, _context):
     repository = os.environ["GITHUB_REPO"]
     token = _parameter(os.environ["GITHUB_TOKEN_PARAM"])
     paths = [path for path in os.environ["TERRAFORM_PATHS"].split(",") if path]
-
+    # get the logs from aws
     logs = recent_error_lines(boto3.client("logs"), function_name)
+    # get the terraform files from github
     current_files = terraform_files(token, repository, paths)
     provider = os.environ.get("MODEL_PROVIDER", "bedrock")
     model_id = os.environ["MODEL_ID"]

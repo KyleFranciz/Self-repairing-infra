@@ -4,10 +4,6 @@ provider "aws" {
 
 data "aws_caller_identity" "current" {}
 
-locals {
-  model_arn = "arn:aws:bedrock:${var.aws_region}:${data.aws_caller_identity.current.account_id}:${var.model_resource_type}/${var.model_id}"
-}
-
 data "archive_file" "healer" {
   type        = "zip"
   source_dir  = "${path.module}/../../healer"
@@ -65,39 +61,6 @@ data "aws_iam_policy_document" "healer" {
       "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${var.github_token_param}",
       "arn:aws:ssm:${var.aws_region}:${data.aws_caller_identity.current.account_id}:parameter${var.anthropic_key_param}"
     ]
-  }
-
-  dynamic "statement" {
-    for_each = var.model_provider == "bedrock" && var.model_resource_type == "inference-profile" ? [1] : []
-    content {
-      sid       = "AskBedrockProfile"
-      effect    = "Allow"
-      actions   = ["bedrock:InvokeModel"]
-      resources = [local.model_arn]
-    }
-  }
-
-  dynamic "statement" {
-    for_each = var.model_provider == "bedrock" && var.model_resource_type == "inference-profile" && var.model_foundation_id != "" ? [1] : []
-    content {
-      sid     = "AskProfileFoundationModels"
-      effect  = "Allow"
-      actions = ["bedrock:InvokeModel"]
-      resources = [
-        "arn:aws:bedrock:*::foundation-model/${var.model_foundation_id}",
-        "arn:aws:bedrock:::foundation-model/${var.model_foundation_id}"
-      ]
-    }
-  }
-
-  dynamic "statement" {
-    for_each = var.model_provider == "bedrock" && var.model_resource_type == "foundation-model" ? [1] : []
-    content {
-      sid       = "AskBedrockFoundationModel"
-      effect    = "Allow"
-      actions   = ["bedrock:InvokeModel"]
-      resources = [local.model_arn]
-    }
   }
 
   statement {

@@ -51,7 +51,7 @@ Demo app (infra/app) Agent (infra/platform)
 └──────────────────────────┘ │ 1. read alarm details from event │
 │ 2. read recent app error logs │
 │ 3. fetch infra/app Terraform file │──> GitHub API (read file)
-│ 4. ask Claude for a JSON diagnosis │──> Bedrock or Anthropic API
+│ 4. ask Claude for a JSON diagnosis │──> Anthropic API
 │ 5. check the answer (guardrails) │
 │ 6. post a GitHub issue │──> GitHub API (create issue)
 └───────────────────────────────────────┘
@@ -126,7 +126,7 @@ Alarm and routing (infra/platform)
 Healer Lambda (healer/)
 
 • Python 3.12, about 60-second timeout, 256 MB memory.
-• Prefer only the standard library plus boto3 (boto3 is built into the Lambda runtime). Call GitHub with urllib.request. If the Bedrock path is used, call Claude with the boto3 bedrock-runtime Converse API, so there is nothing extra to package. If the Anthropic API path is used, either package the anthropic SDK or call the HTTPS API with urllib.
+• Prefer only the standard library plus boto3 (boto3 is built into the Lambda runtime). Call GitHub and the Anthropic API with urllib.request, so there is nothing extra to package.
 • Evidence it gathers:
 • From the EventBridge event detail: alarmName, state.value, state.reason, state.timestamp, previousState.value, and the metric configuration.
 • From CloudWatch Logs: FilterLogEvents on /aws/lambda/<app function name> for the last 15 minutes, matching error lines (for example Task timed out, ERROR, Exception). Cap at about 50 lines.
@@ -137,14 +137,14 @@ Name Meaning
 APP_FUNCTION_NAME app Lambda to read logs for
 GITHUB_REPO KyleFranciz/Self-repairing-infra
 TERRAFORM_PATHS comma-separated files under infra/app/ to send as evidence
-MODEL_PROVIDER bedrock or anthropic
-MODEL_ID the Claude model ID for that provider (check the Bedrock console for the exact ID in your region)
+MODEL_PROVIDER anthropic
+MODEL_ID the Claude model ID used by the Anthropic API
 GITHUB_TOKEN_PARAM SSM parameter name holding the GitHub token
-ANTHROPIC_KEY_PARAM SSM parameter name holding the Anthropic key (only for anthropic)
+ANTHROPIC_KEY_PARAM SSM parameter name holding the Anthropic API key
 
 Secrets
 
-• Store the GitHub token and (if used) the Anthropic API key in SSM Parameter Store as SecureString, for example /self-healing/github-token and /self-healing/anthropic-api-key. Create the values by hand in the console or CLI. Terraform should only reference the parameter names, never the values.
+• Store the GitHub token and Anthropic API key in SSM Parameter Store as SecureString, for example /self-healing/github-token and /self-healing/anthropic-api-key. Create the values by hand in the console or CLI. Terraform should only reference the parameter names, never the values.
 • The GitHub token is a fine-grained token limited to this one repo with Issues: read and write (and Contents: read to fetch the Terraform file). Nothing else.
 • Never commit secrets, .tfstate files, or .tfvars files with real values. Add them to .gitignore.
 
@@ -173,7 +173,7 @@ The Healer should compute a diff between the current file and new_content and pu
 
 Guardrail Why
 The Healer's IAM role has no write access to Lambda, DynamoDB, IAM or any other AWS resource A wrong or tricked agent cannot break the live app
-Allowed reads only: cloudwatch:DescribeAlarms, cloudwatch:GetMetricData, logs:FilterLogEvents on the app log group, ssm:GetParameter on its own parameters (plus kms:Decrypt if a customer key is used), its own log writes, and bedrock:InvokeModel on one model if Bedrock is used Least privilege
+Allowed reads only: cloudwatch:DescribeAlarms, cloudwatch:GetMetricData, logs:FilterLogEvents on the app log group, and ssm:GetParameter on its own parameters (plus kms:Decrypt if a customer key is used). The Healer may write only its own logs; Anthropic is called over HTTPS and needs no model-service AWS permission Least privilege
 file must be inside infra/app/ The agent can never touch its own alarms or permissions in infra/platform
 Diff must be 30 changed lines or fewer Big rewrites are risky and hard to review
 No "\*" in any IAM action or resource in the proposed change Stops over-broad permissions

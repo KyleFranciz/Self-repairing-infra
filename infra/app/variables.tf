@@ -12,8 +12,8 @@ variable "app_name" {
 
 variable "lambda_timeout" {
   type        = number
-  description = "App timeout in seconds. Keep at 1 for the failure demo."
-  default     = 1
+  description = "App timeout in seconds. Set back to 1 for the failure demo."
+  default     = 10
 }
 
 variable "tags" {

@@ -25,29 +25,17 @@ variable "terraform_paths" {
 
 variable "model_provider" {
   type    = string
-  default = "bedrock"
+  default = "anthropic"
+
+  validation {
+    condition     = var.model_provider == "anthropic"
+    error_message = "model_provider must be anthropic."
+  }
 }
 
 variable "model_id" {
   type        = string
-  description = "Claude model ID available in the selected Bedrock region."
-}
-
-variable "model_resource_type" {
-  type        = string
-  description = "Bedrock resource type used for authorization."
-  default     = "inference-profile"
-
-  validation {
-    condition     = contains(["foundation-model", "inference-profile"], var.model_resource_type)
-    error_message = "model_resource_type must be foundation-model or inference-profile."
-  }
-}
-
-variable "model_foundation_id" {
-  type        = string
-  description = "Underlying Bedrock foundation model ID used by an inference profile."
-  default     = ""
+  description = "Claude model ID used by the Anthropic API."
 }
 
 variable "github_token_param" {

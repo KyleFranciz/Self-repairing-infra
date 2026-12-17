@@ -34,7 +34,7 @@ def handler(event, _context):
     logs = recent_error_lines(boto3.client("logs"), function_name)
     # get the terraform files from github
     current_files = terraform_files(token, repository, paths)
-    provider = os.environ.get("MODEL_PROVIDER", "bedrock")
+    provider = os.environ.get("MODEL_PROVIDER", "anthropic")
     model_id = os.environ["MODEL_ID"]
     anthropic_key = (
         _parameter(os.environ["ANTHROPIC_KEY_PARAM"])
